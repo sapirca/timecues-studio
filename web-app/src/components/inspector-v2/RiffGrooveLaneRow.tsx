@@ -83,6 +83,9 @@ interface RiffGrooveLaneRowProps {
   onEditOnLane?: (itemId: string) => void;
 }
 
+/** The free strip under an editable lane's riffs, px. */
+const FREE_STRIP_H = 22;
+
 export function RiffGrooveLaneRow({
   layer, duration, visualize, focusedItemId, prominenceEditItemId, onProminenceChange, snapProminenceTime,
   onItemClick, onEntryClick, onItemsMove, onItemMoveStart, onNodeStepToggle, onBarStepSplit,
@@ -166,6 +169,11 @@ export function RiffGrooveLaneRow({
     return it ? allSpans.filter((sp) => Math.abs(sp.start - it.start) > 1e-6) : allSpans;
   }, [allSpans, editedId, items, showTitles]);
   const belowTop = editing ? headerHeight : headerHeight + lanesHeight;
+  // A lane full of riffs has no empty space left to drag a new one on — a
+  // press on a riff moves it. So an editable lane keeps a free strip under
+  // its riffs: a drag there starts a new riff over that stretch, overlapping
+  // whatever plays above it (a canon, a second part), and the lane stacks it.
+  const freeStrip = editable && !!onCreate && !editing && !prominenceTarget && items.length > 0;
 
   const barsPlaying = (nodeId: string | null): number[] => [...new Set(
     model.bars.filter((_, j) => refs[j].nodeId === nodeId).map((b) => b.bar),
@@ -328,7 +336,9 @@ export function RiffGrooveLaneRow({
         if (ref.nodeId) onEntryClick(ref.itemId, ref.entryIndex, ref.nodeId, anchor);
         else onEditOnLane?.(ref.itemId);
       } : undefined}
-      belowHeight={editing ? Math.max(0, RIFF_EDITOR_H - lanesHeight) : prominenceTarget ? PROMINENCE_EDIT_TOTAL_H + 2 : 0}
+      belowHeight={editing ? Math.max(0, RIFF_EDITOR_H - lanesHeight)
+        : prominenceTarget ? PROMINENCE_EDIT_TOTAL_H + 2
+        : freeStrip ? FREE_STRIP_H : 0}
       below={editing ? (
         <RiffLaneEditor
           layer={layer}
@@ -357,6 +367,15 @@ export function RiffGrooveLaneRow({
           onChange={(next) => onProminenceChange(prominenceTarget.id, next)}
           onDragStart={() => onItemMoveStart?.(prominenceTarget.id)}
         />
+      ) : freeStrip ? (
+        <div
+          data-riff-free-strip
+          aria-hidden
+          className="absolute inset-x-0 pointer-events-none flex items-center px-2 border-t border-dashed text-[10px] text-slate-500"
+          style={{ top: belowTop, height: FREE_STRIP_H, borderColor: `${layer.color}55` }}
+        >
+          drag here to start another riff — it may overlap the ones above
+        </div>
       ) : null}
     />
   );

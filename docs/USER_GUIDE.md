@@ -314,7 +314,7 @@ Implementation entry points:
 <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:720px;margin:1rem 0;border-radius:8px;"><iframe style="position:absolute;top:0;left:0;width:100%;height:100%;" src="https://www.youtube.com/embed/NJSshrQ2LKY" title="BPM not set confirmation dialog" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 
 <!-- /tc-videos:the-five-workspaces -->
-![Workspace tab strip — Dataprep, Annotator Tool, Algorithm Inspect, Playground, Team, with the corpus-name chip beside the wordmark](images/workspace-tabs.png)
+![Workspace tab strip — Prepare, Annotate, Inspect, Playground, Team, with the corpus-name chip beside the wordmark](images/workspace-tabs.png)
 
 Once you're inside any workspace the top bar shows a **tab strip** — one click to switch between them. The same audio canvas is reused across the first three with mode-specific chrome (emerald = Prepare, cyan = Annotate, violet = Inspect, amber = Playground, rose = Team).
 
@@ -379,7 +379,7 @@ Only one thing is remembered: **Desktop site**, in the avatar menu, which is how
 
 #### The row sheet — tap a row's name
 
-<img src="images/mobile-row-sheet.png" width="260" alt="The row sheet for the Spectrogram row: Show in this row, Row height, Draw on this row, Move up, Move down, Hide row"> <img src="images/mobile-marks.png" width="260" alt="A boundary layer drawn over a taller Spectrogram row as a thin line">
+<img src="images/mobile-row-sheet.png" width="260" alt="The row sheet for the Spectrogram row: Show in this row, Row height, Draw on this row, Move up, Move down, Hide row">
 
 Tapping a row's name opens its **row sheet**, with the full name and the row's controls. On a signal row it starts with two short lines, what the signal shows and how it is computed, and then the controls:
 
@@ -767,7 +767,7 @@ next time you open the workspace.
 <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:720px;margin:1rem 0;border-radius:8px;"><iframe style="position:absolute;top:0;left:0;width:100%;height:100%;" src="https://www.youtube.com/embed/cNG_yVMVT8A" title="Detect a segment’s own tempo" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 
 <!-- /tc-videos:song-info-bar -->
-![The Song setup sidebar (Dataset Prep) — the Song name card, the grid status card, and the numbered steps: Tempo, Downbeat, Check by ear, Check against the models](images/song-setup-panel.png)
+![The Song setup sidebar (Prepare) — the Song name card, the grid status card, and the numbered steps: Tempo, Downbeat, Check by ear, Check against the models](images/song-setup-panel.png)
 
 The Song Info Bar is the panel where you tell TimeCues two things about a song: what to call it, and how its beat grid is laid out (its tempo and where bar 1 starts). Getting the grid right here is the prerequisite for everything else — because annotations snap to the beat, a song with no tempo or a misplaced downbeat can't be annotated usefully. It appears in every workspace, but only admins can edit it; everyone else sees the same values read-only.
 
@@ -1853,7 +1853,7 @@ The Viz Control Bar is the strip of buttons that sits over the canvas and decide
 
 **In Inspect the bar grows two more popovers**, **Algos** and **Detectors**, extending that first cluster to **Signals · Annotations · Algos · Detectors** — the overlays are what you came to that workspace to look at, so they are reachable from the bar and not only from the sidebars (which you may well have collapsed to widen the canvas). Both drive exactly the same visibility as the sidebar checkboxes: tick a row in either place and the other follows.
 
-![The Algorithm Inspect viz control bar — Signals, Annotations, Algos, and Detectors popovers ahead of Zoom, Speed, Grid, and Misc](images/inspect-viz-bar.png)
+![The Inspect viz control bar — Signals, Annotations, Algos, and Detectors popovers ahead of Zoom, Speed, Grid, and Misc](images/inspect-viz-bar.png)
 
 ### 1. Annotations dropdown
 
@@ -1922,7 +1922,7 @@ rendered when at least one detector overlay exists for this song — in
 **Inspect** this is its own **Detectors** popover instead, with
 the same contents and a badge counting the overlays currently on):
 
-![The Detectors dropdown — the Detectors section as its own popover in Algorithm Inspect, with All / None and one sub-heading per annotation type](images/detectors-dropdown.png)
+![The Detectors dropdown — the Detectors section as its own popover in Inspect, with All / None and one sub-heading per annotation type](images/detectors-dropdown.png)
 
 - The same **All** / **None** pair every other heading carries, here
   showing or hiding **every** detector overlay at once — handy when many
@@ -1950,7 +1950,7 @@ each group once the feature ships.
 
 "Signals" are the different analytical views of the audio that TimeCues can draw under the waveform — things like the spectrogram, the energy curve, or the pitch-class chromagram. Each reveals a different aspect of the sound, and this dropdown is a checklist for turning each one on or off; the button itself shows how many are currently on.
 
-![Signals dropdown — an All / None heading over twelve checkboxes (3-Band, EQ, Spectrogram, MFCC, Chroma, Tempogram, SSM, Energy, Brightness, Novelty, Onsets, Spectral Flux); the button shows the count of enabled rows](images/signals-dropdown.png)
+![Signals dropdown — All / None above a scrolling list of checkboxes (3-Band, EQ, Spectrogram, MFCC, Chroma, Tempogram, SSM, Volume (RMS), Beat strength, Brightness, Novelty, Onsets and more, down to Spectral Flux); the button shows the count of enabled rows](images/signals-dropdown.png)
 
 There's one checkbox per signal row, under a **SIGNALS** heading with the same **All** / **None** pair the Annotations popover uses — **All** draws every analysis at once (heavy on a long song), **None** clears the canvas back to the waveform. The color swatch in each row is the color that signal is drawn in, and the "Settings key" is the stored preference that controls whether it's on when the page first opens. After that, **your picks carry over when you switch songs** — tick Energy and Flux on one song, open another, and the same rows are still ticked, so you can compare the same signals across songs:
 
@@ -2010,7 +2010,8 @@ All heights line up so the bar reads as one row of equal columns.
 
 #### Grid Lock — and what happens when the grid moves
 
-**GRID LOCK** (the padlock button at the left of the toolbar) is the "this song
+**GRID LOCK** (the padlock button at the left of the toolbar, in **Annotate**
+only — Prepare is where the grid is set, so it has no button there) is the "this song
 is annotated musically" switch. It forces Snap on and keeps it on, so
 everything you place or drag lands on the grid, and it switches the Cue / Loop
 / Span cards to `Bar X · Beat Y` readouts. It needs a BPM above 20, and it is
@@ -2335,7 +2336,7 @@ Color swatches for each section type. Click a swatch to change the active palett
 <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:720px;margin:1rem 0;border-radius:8px;"><iframe style="position:absolute;top:0;left:0;width:100%;height:100%;" src="https://www.youtube.com/embed/ETA_IiTyLl4" title="Split section" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 
 <!-- /tc-videos:annotation-workspace -->
-![The Annotator Tool — title, control bar, player, stacked signal rows, and the structure-sections editor](images/annotate-overview.png)
+![The Annotate workspace — title, control bar, player, stacked signal rows, and the structure-sections editor](images/annotate-overview.png)
 
 ![The Annotate sidebar — layer-type chips, edit toolbar, and the All annotations list, with the layer card's own + Add button in its header](images/annotate-sidebar.png)
 
@@ -2739,8 +2740,6 @@ Clicking the label of a lane that has hits or notes adds the tab and opens it.
 See [Sub-tabs](#sub-tabs).
 
 ### Shared edit popover (`AnnotationPointCard.tsx`)
-
-![A riff-instance edit card — Repeats and Label always visible, then the Sequence, Prominence, Timing and Description sections, each with a fold toggle and a folded summary](images/annotation-card-sections.png)
 
 Every annotation kind — Cues, Spans, **Boundaries**, Loops, Riff Patterns, **Lyrics**, and the custom-detector preview — uses a single floating edit card. Clicking any tick, band, tile, lyric, or section marker on the canvas anchors the card near the click; outside-click or **Esc** closes it. A **new lyric** opens its card by itself: a word or line arrives with no text, so **+ Add** (or a highlighted region, or the keyboard add) drops it on the lane and opens the card under it with the text box already focused. Type the word and press **Done**.
 
@@ -3689,7 +3688,17 @@ A riff is annotated **on its lane**, without the sidebar. **Drag across an
 empty stretch** of a Riff Patterns lane of your own: the stretch is the first
 node. A new instance starts where the drag began, playing a new, empty node
 (named with the next free letter — A, B, C…) as long as the drag in whole
-beats. Two things open (while the riff is open, its cells and title bar step
+beats. **Riffs may overlap in time** — a canon, a second part over the
+first.
+
+![A Riff Patterns lane with two overlapping riffs: Bass riff (A ×8) and, on its own row under it, Bass riff · canon coming in 4 beats later, with the dashed strip below for starting another riff](images/riff-overlap-lane.png)
+
+A press on a riff moves it, so a stretch already covered has no empty
+space left; for that, a lane that has riffs keeps a dashed strip under them,
+*drag here to start another riff — it may overlap the ones above*. A drag
+there starts a new riff over that stretch, whatever plays above it, and the
+lane stacks the two. (To repeat an existing riff later on its own nodes, use
+**+ Voice** in its settings window, below.) Two things open (while the riff is open, its cells and title bar step
 aside so it is drawn once, by the editor; they come back on Done / Close):
 
 - **On the lane**, under its cells and on the same timeline, only what happens
@@ -3707,7 +3716,18 @@ aside so it is drawn once, by the editor; they come back on Done / Close):
   scroll. From top to bottom:
   - **Riff** — its **name**, what it plays (*A ×2  B  A*), **whole riff −/+**
     (how many times the whole sequence repeats), where it ends and how many
-    plays differ.
+    plays differ. On an instance already on the lane (not a new one) a
+    **canon** row adds a second voice: set how many **beats** later it comes
+    in with **−/+** (4 to start) and press **+ Voice**. The voice is a new
+    instance, named *… · canon*, that plays **the same nodes**, with the same
+    whole-riff repeats and the same plays played differently. It is drawn on a
+    row of its own under the riff where the two overlap. Because the nodes are
+    shared, a note you draw on a node sounds in both voices. Open the voice to
+    edit or delete it on its own; ⌘Z takes it back. **+ Voice** is dimmed
+    when the voice would start after the song ends.
+
+    ![The riff settings window: the Riff name, whole riff ×8, and the canon row (− 4 beats + and + Voice) above the Node section](images/riff-window-canon.png)
+
   - **Node** — the selected slot's node: its **name** (every play of it shares
     it) and which slot it is, then **Pulse** — the divider: one step is **1/N** of a beat, N from 1 to
     16, typed or stepped with **−/+**, with the note it makes beside it (the
@@ -3876,7 +3896,7 @@ The **Import menu** in the Marker config panel (paired with the panel's single-c
 <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:720px;margin:1rem 0;border-radius:8px;"><iframe style="position:absolute;top:0;left:0;width:100%;height:100%;" src="https://www.youtube.com/embed/liZI2z2epGA" title="Algorithm Inspect — scoring" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 
 <!-- /tc-videos:inspect-workspace -->
-![Algorithm Inspect — per-song view with stacked algorithm prediction rows over the waveform](images/inspect-overview.png)
+![Inspect — per-song view with stacked algorithm prediction rows over the waveform](images/inspect-overview.png)
 
 ![The Algorithms sidebar — Run picker plus detector families (MSAF, All-in-one, Ruptures) with cached/missing status](images/algorithms-sidebar.png)
 
@@ -4103,7 +4123,7 @@ When scoring, a predicted boundary rarely lands exactly on your annotated one. T
 
 ### Sub-tabs
 
-![The inspect header — the Evaluation / Consensus Inspect / Karaoke sub-tabs, with the Examine picker and Reference from beneath them](images/inspect-subtabs.png)
+![The inspect header — the Evaluation / Consensus Inspect / Sound palette sub-tabs (Karaoke joins them while a lyrics or hits lane is focused), with the Examine picker and Reference from beneath them](images/inspect-subtabs.png)
 
 The sub-tabs come first. **Examine**, the annotation kind being scored, sits
 **under** them, and only on the two scoring tabs (**Evaluation** and **Consensus
@@ -4421,7 +4441,7 @@ The best F row is starred and tinted green; the worst is tinted red. Ruptures ro
 <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;max-width:720px;margin:1rem 0;border-radius:8px;"><iframe style="position:absolute;top:0;left:0;width:100%;height:100%;" src="https://www.youtube.com/embed/1nXYwwpL6tI" title="Algorithm Inspect — all songs" frameborder="0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 
 <!-- /tc-videos:inspect-all -->
-![Algorithm Inspect — All songs view with the dataset-wide leaderboard](images/inspect-all-songs.png)
+![Inspect — All songs view with the dataset-wide leaderboard](images/inspect-all-songs.png)
 
 Inspect All is the corpus-wide version of Inspect: instead of judging detectors on one song, it scores every algorithm across *all* your reviewed songs at once and ranks them on a leaderboard. This is how you answer "which detector is best overall?" rather than "which is best on this track?" It works from your Manual annotations and the algorithm results already cached for each song.
 
@@ -4456,7 +4476,7 @@ Live progress reporting; on completion the top-N (default 20) configurations are
 
 ## Prepare
 
-![The Dataset Prep banner — set BPM and align the grid in the Song setup sidebar](images/prep-banner.png)
+![The Prepare banner — set BPM and align the grid in the Song setup sidebar](images/prep-banner.png)
 
 Prepare (the emerald tab, at `/prep`) is where songs *enter* the corpus and get readied for everyone else's work — you upload audio here, set each song's tempo and beat grid, run batch analysis, and manage disk space. It uses the same audio canvas as the other workspaces but has no section/cue editors, because its job is curation, not annotation. As a rule of thumb: a new song should always be set up here first, before anyone tries to annotate or evaluate it.
 
@@ -5105,18 +5125,19 @@ Admins see an **Invite annotator** panel above the People table to pre-register 
 
 | Field | Notes |
 |---|---|
-| Username or email | Same field the sign-in screen uses — accepts letters, digits, `.`, `_`, `-`, and `@`. No spaces. A live preview shows the resulting id and surfaces an "already on file" warning if a profile already exists for that identity. |
-| Local / Google verified | Toggle directly under the identity field. **Local** (default) stores the profile under `local-<sanitized>`; for email-shaped identities the server also pre-authorises the Google-form id so the invitee can sign in via either route. **Google verified** stores the profile under the bare email (no prefix) — matching what Google OAuth produces at sign-in — and only that id is added to the allowlist. The Google option is disabled until the identity field holds a valid email. |
+| Email or username | Same field the sign-in screen uses — accepts letters, digits, `.`, `_`, `-`, and `@`. No spaces. A live preview shows the resulting id and surfaces an "already on file" warning if a profile already exists for that identity. |
 | Display name | Optional — defaults to the typed identity (and to the existing profile's name when the identity is already on file). |
 | Role / Affiliation | Optional metadata, persisted with the profile |
 | Tier | `Team`, `Researcher`, or `Admin` — see the capability matrix above |
 
 Clicking **Invite** atomically:
 
-1. Writes the profile to `data/annotators/<id>.json` (the ID matches what the identity sign-in flow would generate for that input — `local-<sanitized>`),
-2. Adds an entry to `peopleByEmail` in `data/dataset-config.json` with the chosen tier. When the identity is an email, the server also adds the **Google-form id** (no prefix) to the allowlist so the invitee can equivalently sign in via Google with the same address. On the first `peopleByEmail` write, any existing legacy `adminEmails`/`teamEmails` entries are seeded into the map so nobody gets silently demoted.
+1. Writes the profile to `data/annotators/<id>.json`. There is no sign-in option to pick — what you type decides it: an **email** is invited as a **Google** sign-in (the id is the bare email, exactly what Google produces when they sign in), a plain **username** as a **local** sign-in (`local-<username>`). The `Saved profiles` list shows each as **Google** or **Local**.
+2. Adds an entry to `peopleByEmail` in `data/dataset-config.json` with the chosen tier. On the first `peopleByEmail` write, any existing legacy `adminEmails`/`teamEmails` entries are seeded into the map so nobody gets silently demoted.
 
-When that teammate later opens the app and signs in — whether by typing the same identity into the "Username or email" field or, if it's an email, via Google — they're recognized in one click, no need to retype name/role/affiliation. The `Saved profiles` disclosure below the form lists every annotator profile on disk, including invitees who haven't signed in yet.
+When that teammate later opens the app and signs in — with Google for an email, or by typing the username for a local invite — they're recognized in one click, no need to retype name/role/affiliation. The `Saved profiles` disclosure below the form lists every annotator profile on disk, including invitees who haven't signed in yet.
+
+> ℹ **Fixing an old Local invite of an email.** Earlier versions offered a Local / Google toggle that defaulted to Local, so some email invitees show as **Local** and their Google sign-in never found their profile. Invite the same email again: it becomes a Google profile, keeps the old role and affiliation, and the old `local-…` profile and allowlist entry are removed.
 
 > ⚠ The invite does **not** send an email. Share the URL with your teammate via your usual channel.
 
@@ -5500,7 +5521,7 @@ Algorithmic decisions: which detectors run, how their outputs cluster, and how a
 
 #### Default Algorithms
 
-![Default algorithms — which detectors are pre-selected in Algorithm Inspect](images/settings-default-algorithms.png)
+![Default algorithms — which detectors are pre-selected in Inspect](images/settings-default-algorithms.png)
 
 Checkbox grid. Seeds the run selection Prepare's batch runner starts from. Ruptures CPD methods are excluded by default — toggle them per-song. (Inspect's **▶ Run…** picker does not use this default: it mirrors whatever is ticked in its own Algorithms sidebar.)
 

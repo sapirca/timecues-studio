@@ -30,6 +30,7 @@ import type { AnnotationLayer, RiffBoundarySegment, RiffNode, RiffPatternItem } 
 import { riffNodeLengthBeats } from '../../types/annotationLayer';
 import { MAX_PULSE, pulseFits, pulseNoteName, pulseOf } from '../../utils/pitchedRiff';
 import {
+  addCanonVoice,
   editNotes,
   insertEntry,
   isNodeEntry,
@@ -113,6 +114,8 @@ export function RiffLaneEditor({
   const [dnd, setDnd] = useState<Dnd | null>(null);
   const [over, setOver] = useState<Over>(null);
   const [rowPx, setRowPx] = useState(0);
+  /** How far behind the riff a canon voice comes in, in beats. */
+  const [canonBeats, setCanonBeats] = useState(4);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -518,6 +521,36 @@ export function RiffLaneEditor({
                 </div>
               </div>
             </div>
+            {!draft && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] text-gray-400" title="Another instance playing the same nodes, coming in later — a note drawn on a node sounds in both">canon</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center rounded-md border border-slate-700 overflow-hidden">
+                    <button
+                      type="button"
+                      aria-label="The canon voice one beat sooner"
+                      disabled={canonBeats <= 1}
+                      onClick={() => setCanonBeats((b) => Math.max(1, b - 1))}
+                      className={STEP_BTN}
+                    >−</button>
+                    <span className="min-w-14 text-center text-[12px] text-amber-200" style={MONO}>{canonBeats} {canonBeats === 1 ? 'beat' : 'beats'}</span>
+                    <button
+                      type="button"
+                      aria-label="The canon voice one beat later"
+                      onClick={() => setCanonBeats((b) => b + 1)}
+                      className={STEP_BTN}
+                    >+</button>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={item.start + canonBeats * (60 / bpm) >= duration}
+                    onClick={() => onEdit((l) => addCanonVoice(l, itemId, canonBeats * (60 / bpm), duration)?.layer ?? null)}
+                    title={`Add a voice playing this riff's nodes ${canonBeats} ${canonBeats === 1 ? 'beat' : 'beats'} later`}
+                    className={`${BTN} px-2.5 border-amber-400 text-amber-200 disabled:opacity-30`}
+                  >+ Voice</button>
+                </div>
+              </div>
+            )}
             <div className="text-[10px] text-slate-500" style={MONO}>
               ends {endBar(item.start + cycleSec * reps)}
               {differing > 0 && ` · ${differing} ${differing === 1 ? 'play differs' : 'plays differ'}`}

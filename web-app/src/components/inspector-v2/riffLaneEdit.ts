@@ -325,6 +325,40 @@ export function isNodeEntry(layer: RiffLayer, type: string): boolean {
   return type !== RIFF_NODE_SILENCE_ID && (layer.nodes ?? []).some((n) => n.id === type);
 }
 
+// ── Canon ───────────────────────────────────────────────────────────────────
+
+/** A second voice of an instance, `offsetSec` later: a new instance playing
+ *  the very same sequence — the same nodes, by id, so a note drawn on a node
+ *  sounds in both voices — with the same repeats and the same plays played
+ *  differently. The two overlap in time; the lane stacks them. Null when the
+ *  voice would start past `duration` or the instance is not on the layer. */
+export function addCanonVoice(
+  layer: RiffLayer,
+  itemId: string,
+  offsetSec: number,
+  duration: number,
+): { layer: RiffLayer; itemId: string } | null {
+  const src = riffItem(layer, itemId);
+  if (!src || !(offsetSec > 0)) return null;
+  const start = src.start + offsetSec;
+  if (start >= duration) return null;
+  const items = layer.items as RiffPatternItem[];
+  // Beat stamps are re-stamped from the seconds; the duplicate mark is
+  // recomputed for the whole layer.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { startBeat, endBeat, duplicateOfId, ...rest } = src;
+  const voice: RiffPatternItem = {
+    ...rest,
+    id: newRiffPatternItem(0, 0).id,
+    start,
+    end: src.end + offsetSec,
+    label: src.label ? `${src.label} · canon` : 'canon',
+    sequence: src.sequence.map((e) => ({ ...e })),
+    ...(src.occurrences ? { occurrences: src.occurrences.map((o) => ({ ...o })) } : {}),
+  };
+  return { layer: { ...layer, items: [...items, voice] }, itemId: voice.id };
+}
+
 // ── A draft ─────────────────────────────────────────────────────────────────
 
 /** An instance built on the lane that is not kept yet: it and the nodes made

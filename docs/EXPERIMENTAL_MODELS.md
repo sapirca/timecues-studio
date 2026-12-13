@@ -1,4 +1,4 @@
-# Algo Inspect — non-boundary models
+# Inspect — non-boundary models
 
 Every model below answers a *different* musical question than the section/boundary
 detectors (RUPTURES/CPD, MSAF). Each runs as its own Python sidecar, gated by the
@@ -113,9 +113,8 @@ bar 1 depends on.
 
 Two guards keep the report honest:
 
-- **Refusal.** A grid still at the untouched default, a Hand-placed grid with
-  per-beat overrides, or a Drifting grid with tempo anchors is skipped with a
-  reason rather than expanded into a reference this module cannot model.
+- **Refusal.** A grid still at the untouched default, or a Hand-placed grid
+  with per-beat overrides, is skipped with a reason rather than expanded into a reference this module cannot model.
 - **Consensus.** The trackers are independent — different architectures,
   training sets and decades. When they agree with each other and all disagree
   with the grid, the report says **DISPUTED GRID**, because three independent

@@ -645,7 +645,7 @@ function UnifiedLayerCard({
         tabIndex={onSelect ? 0 : undefined}
         onClick={onSelect ? handleSelect : undefined}
         onKeyDown={onSelect ? (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
+          if (e.key === 'Enter') {
             e.preventDefault();
             handleSelect();
           }
@@ -810,7 +810,8 @@ function UnifiedLayerCard({
             // Use a div with role=button so we can nest real <button> elements
             // for the per-row star toggle and X delete (nested <button> in
             // <button> is invalid HTML). The row still behaves like a seek
-            // button on click + Enter/Space.
+            // button on click + Enter (not Space: that is play/pause, and a
+            // clicked row keeps focus).
             return (
               <li key={item.id}>
                 <div
@@ -818,7 +819,7 @@ function UnifiedLayerCard({
                   tabIndex={0}
                   onClick={() => onSeekItem(item)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+                    if (e.key === 'Enter') {
                       e.preventDefault();
                       onSeekItem(item);
                     }

@@ -1535,7 +1535,7 @@ function LayerRowLabel({
       onPointerDownCapture={cardOnClick ? () => { cardWasOpenRef.current = infoOpen; } : undefined}
       onClick={handleCellClick}
       onKeyDown={handleCellClick ? (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === 'Enter') { // Space is play/pause — a clicked label keeps focus
           e.preventDefault();
           cardWasOpenRef.current = infoOpen;
           handleCellClick(e);
@@ -2422,7 +2422,7 @@ function AlgoTimelineRow({ sections, duration, label, labelColor, renderKind = '
         onDragStart={dragHandlers?.onDragStart}
         onDragEnd={dragHandlers?.onDragEnd}
         onClick={onSelect}
-        onKeyDown={onSelect ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } } : undefined}
+        onKeyDown={onSelect ? (e) => { if (e.key === 'Enter') { e.preventDefault(); onSelect(); } } : undefined}
         role={onSelect ? 'button' : undefined}
         tabIndex={onSelect ? 0 : undefined}
         title={onSelect && dragHandlers

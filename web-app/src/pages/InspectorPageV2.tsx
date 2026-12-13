@@ -4183,11 +4183,11 @@ export function InspectorPageV2(props: { onBack: () => void; initialFeature?: Fe
             });
           });
           if (entry.id) { lastUploadedId = entry.id; uploadedIds.push(entry.id); }
-          if (entry.converted) conversions.push({ file: file.name, note: entry.converted });
           else {
             console.error('[upload]', file.name, 'no id in response', entry);
             failures.push(`${file.name}: server returned no id`);
           }
+          if (entry.converted) conversions.push({ file: file.name, note: entry.converted });
         } catch (err) {
           console.error('[upload]', file.name, err);
           failures.push(`${file.name}: ${err instanceof Error ? err.message : 'unknown error'}`);
@@ -11489,10 +11489,12 @@ export function InspectorPageV2(props: { onBack: () => void; initialFeature?: Fe
       beatsPerBar={beatsPerBar}
       timeSignature={songInfo?.timeSignature ?? '4/4'}
       snapToGrid={snapToGrid}       onToggleSnapToGrid={setSnapToGrid}
-      showSnap={feature === 'annotate' || feature === 'prep'}
+      // Snap and Grid Lock place annotations on the grid; Prepare is where the
+      // grid itself is set, so neither has anything to act on there.
+      showSnap={feature === 'annotate'}
       gridLock={gridLock}
       onRequestGridLock={handleRequestGridLock}
-      showGridLock={feature === 'annotate' || feature === 'prep'}
+      showGridLock={feature === 'annotate'}
       captureGlobalHScroll={captureGlobalHScroll}
       onToggleCaptureGlobalHScroll={setCaptureGlobalHScroll}
       stemLock={stemLock}
@@ -12170,7 +12172,7 @@ export function InspectorPageV2(props: { onBack: () => void; initialFeature?: Fe
                           tabIndex={0}
                           title={rowTitle}
                           onClick={activate}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); } }}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); activate(); } }}
                           className={`group relative w-full text-left px-3 py-2 text-sm flex items-center justify-between gap-2 hover:bg-white/[0.04] transition-colors cursor-pointer ${
                             isSelected ? 'text-violet-300 bg-white/[0.03]' : 'text-slate-300'
                           }`}

@@ -603,7 +603,6 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 function InviteAnnotatorSection({ onChanged }: { onChanged: () => void | Promise<void> }) {
   const [identity, setIdentity] = useState('');
-  const [authMethod, setAuthMethod] = useState<'identity' | 'google'>('identity');
   const [displayName, setDisplayName] = useState('');
   const [role, setRole] = useState('');
   const [affiliation, setAffiliation] = useState('');
@@ -629,11 +628,10 @@ function InviteAnnotatorSection({ onChanged }: { onChanged: () => void | Promise
   const identityCharsValid = identityHasInput && IDENTITY_RE.test(trimmedIdentity);
   const looksLikeEmail = EMAIL_RE.test(trimmedIdentity);
   const identityBaseValid = isValidIdentity(trimmedIdentity);
-  // For Google sign-in the input must be a real email; for local sign-in
-  // any IDENTITY_RE-valid string works.
-  const identityValid = authMethod === 'google'
-    ? identityBaseValid && looksLikeEmail
-    : identityBaseValid;
+  const identityValid = identityBaseValid;
+  // No choice to make: an email signs in with Google, a username signs in
+  // locally. The server decides the same way.
+  const authMethod: 'identity' | 'google' = looksLikeEmail ? 'google' : 'identity';
 
   // Preview id mirrors how the matching sign-in path will build it:
   // Google → bare email (no prefix); identity → local-<sanitized>.
@@ -653,8 +651,10 @@ function InviteAnnotatorSection({ onChanged }: { onChanged: () => void | Promise
     if (!identityValid) { setExisting(null); setChecking(false); return; }
     // For Google invites: look up the bare-email id directly. For local:
     // try the same candidates the login flow checks.
+    // Google invites also look under `local-<email>`, where an older Local
+    // invite of the same address left its profile (the server folds it in).
     const candidates = authMethod === 'google'
-      ? [buildAnnotatorId({ method: 'google', email: trimmedIdentity })]
+      ? [buildAnnotatorId({ method: 'google', email: trimmedIdentity }), ...candidateIdsForIdentity(trimmedIdentity)]
       : candidateIdsForIdentity(trimmedIdentity);
     const ctrl = new AbortController();
     setChecking(true);
@@ -683,7 +683,6 @@ function InviteAnnotatorSection({ onChanged }: { onChanged: () => void | Promise
       const effectiveDisplayName = displayName.trim() || existing?.displayName || trimmedIdentity;
       const created = await inviteAnnotator({
         identity: trimmedIdentity,
-        authMethod,
         displayName: effectiveDisplayName,
         role: role.trim() || undefined,
         affiliation: affiliation.trim() || undefined,
@@ -722,42 +721,22 @@ function InviteAnnotatorSection({ onChanged }: { onChanged: () => void | Promise
         }>
           {tier === 'admin' ? 'admin' : tier === 'researcher' ? 'researcher' : 'team member'}
         </span>{' '}
-        and recognized automatically when they sign in. Flip <span className="text-violet-200">Google verified</span>{' '}
-        below if you want this id to match the Google OAuth address (no <code>local-</code> prefix).
+        and recognized automatically when they sign in. An email address signs in with{' '}
+        <span className="text-violet-200">Google</span>; a plain username signs in locally.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <label className="block">
           <span className="text-xs uppercase tracking-wider text-slate-400">
-            {authMethod === 'google' ? 'Email' : 'Username or email'} <span className="text-red-400">*</span>
+            Email or username <span className="text-red-400">*</span>
           </span>
           <input
             type="text"
             value={identity}
             onChange={(e) => setIdentity(e.target.value)}
-            placeholder={authMethod === 'google' ? 'jane@example.com' : 'jane or jane@example.com'}
+            placeholder="jane@example.com"
             className="mt-1 w-full px-3 py-2 rounded bg-[#0e1015] border border-white/10 focus:border-violet-500/50 focus:ring-1 focus:ring-violet-500/40 focus:outline-none text-slate-100 text-base sm:text-sm font-mono transition-colors"
           />
-          {/* Inline auth-method toggle — sits right under the input so the
-              label, validation, and preview id all read top-to-bottom. */}
-          <div className="mt-2 inline-flex items-center text-xs uppercase tracking-wider rounded border border-white/[0.08] overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setAuthMethod('identity')}
-              className={`px-2.5 py-2.5 sm:py-1 transition-colors ${authMethod === 'identity' ? 'bg-violet-500/20 text-violet-200' : 'text-slate-400 hover:text-slate-200'}`}
-            >
-              Local
-            </button>
-            <button
-              type="button"
-              onClick={() => setAuthMethod('google')}
-              disabled={identityHasInput && !looksLikeEmail}
-              title={identityHasInput && !looksLikeEmail ? 'Google sign-in needs a valid email' : undefined}
-              className={`px-2.5 py-2.5 sm:py-1 border-l border-white/[0.08] transition-colors ${authMethod === 'google' ? 'bg-violet-500/20 text-violet-200' : 'text-slate-400 hover:text-slate-200 disabled:text-slate-600 disabled:hover:text-slate-600 disabled:cursor-not-allowed'}`}
-            >
-              Google verified
-            </button>
-          </div>
           {identityHasInput && !identityCharsValid && (
             <span className="block mt-1.5 text-xs text-red-400 font-mono">
               Only letters, numbers, and <code>. _ - @</code> are allowed — no spaces.
@@ -768,19 +747,12 @@ function InviteAnnotatorSection({ onChanged }: { onChanged: () => void | Promise
               At least {IDENTITY_MIN_LEN} characters.
             </span>
           )}
-          {authMethod === 'google' && identityBaseValid && !looksLikeEmail && (
-            <span className="block mt-1.5 text-xs text-red-400 font-mono">
-              Google sign-in needs a valid email address (must contain <code>@</code> and a domain).
-            </span>
-          )}
           {identityValid && (
             <span className="block mt-1.5 text-xs text-slate-400 font-mono">
               Stored as <code className="bg-white/[0.06] px-1 rounded text-slate-200">{previewId}</code>
               {authMethod === 'google'
-                ? ' — they sign in via Google OAuth only.'
-                : looksLikeEmail
-                  ? ' — they can also sign in via Google with this email.'
-                  : '.'}
+                ? ' — they sign in with Google.'
+                : ' — they sign in with this username.'}
             </span>
           )}
         </label>
@@ -869,7 +841,7 @@ function InviteAnnotatorSection({ onChanged }: { onChanged: () => void | Promise
                   {p.email && <span className="text-slate-400"> · {p.email}</span>}
                 </span>
                 <span className="text-xs uppercase tracking-wider px-2 py-0.5 rounded bg-white/[0.04] text-slate-300 border border-white/[0.06]">
-                  {p.authMethod}
+                  {p.authMethod === 'google' ? 'Google' : 'Local'}
                 </span>
                 {p.role && <span className="text-xs text-slate-400 truncate max-w-[20ch]">{p.role}</span>}
               </div>

@@ -89,7 +89,7 @@ Every feature of TimeCues Studio in a short clip — 73 in all, in tutorial orde
 [![25. Alt-drag to slide grid](https://img.youtube.com/vi/2sBHgeniCqY/mqdefault.jpg)](https://www.youtube.com/watch?v=2sBHgeniCqY&list=PLP8IKsPmCrdI)  
 **25. Alt-drag to slide grid** — [watch](https://www.youtube.com/watch?v=2sBHgeniCqY&list=PLP8IKsPmCrdI)
 
-## Metronome Panel (Dataset Prep)
+## Metronome Panel (Prepare)
 
 [![26. Metronome ON/OFF toggle](https://img.youtube.com/vi/iEcjEro0cW4/mqdefault.jpg)](https://www.youtube.com/watch?v=iEcjEro0cW4&list=PLP8IKsPmCrdI)  
 **26. Metronome ON/OFF toggle** — [watch](https://www.youtube.com/watch?v=iEcjEro0cW4&list=PLP8IKsPmCrdI)

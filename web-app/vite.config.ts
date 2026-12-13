@@ -5467,13 +5467,12 @@ function serveAnnotatorProfiles(): Plugin {
         // POST /api/annotators/invite — admin upserts a profile and adds the
         // identity to the allowlist in one call. The identity field is the
         // same "username or email" string the login screen accepts; the
-        // `authMethod` decides which sign-in form gets pre-registered:
-        //   - 'google'   → profile stored under the bare email (no prefix);
-        //                  invitee must sign in via Google OAuth.
-        //   - 'identity' → profile stored under `local-<sanitized>`; if the
-        //                  identity is an email the server also pre-authorises
-        //                  the Google-form id so the invitee can sign in via
-        //                  either route.
+        // shape decides the sign-in form — there is no choice to get wrong:
+        //   - an email    → Google: profile stored under the bare email (what
+        //                   Google OAuth produces at sign-in). A `local-<email>`
+        //                   profile left by an older Local invite is folded in
+        //                   (role/affiliation carried over) and removed.
+        //   - a username  → local: profile stored under `local-<sanitized>`.
         if (req.method === 'POST' && req.url.match(/^\/api\/annotators\/invite(?:\?.*)?$/)) {
           const { isAdmin, annotatorId: caller } = isAdminForReq(req)
           if (!caller) return send401MissingAnnotator(res)
@@ -5490,7 +5489,6 @@ function serveAnnotatorProfiles(): Plugin {
             const tier: AccessTier = data.tier === 'admin' ? 'admin'
                                     : data.tier === 'researcher' ? 'researcher'
                                     : 'team'
-            const authMethod: 'google' | 'identity' = data.authMethod === 'google' ? 'google' : 'identity'
             // Mirror IDENTITY_RE / IDENTITY_MIN_LEN from types/annotator.ts.
             if (!identityRaw || identityRaw.length < 2 || !/^[A-Za-z0-9._@-]+$/.test(identityRaw)) {
               res.statusCode = 400
@@ -5503,23 +5501,30 @@ function serveAnnotatorProfiles(): Plugin {
 
             const lower = identityRaw.toLowerCase()
             const isEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lower)
-            if (authMethod === 'google' && !isEmail) {
-              res.statusCode = 400
-              res.end('{"error":"google sign-in requires a valid email"}')
-              return
-            }
+            const authMethod: 'google' | 'identity' = isEmail ? 'google' : 'identity'
             const sanitized = sanitizeAnnotatorId(lower)!
-            // For Google invites: id matches what OAuth produces (bare email).
-            // For local invites: id matches what the identity sign-in flow
-            // produces (`local-<sanitized>`).
-            const id = authMethod === 'google' ? sanitized : `local-${sanitized}`
+            // Email → the id Google OAuth produces (bare email); username →
+            // the id the identity sign-in flow produces (`local-<sanitized>`).
+            const id = isEmail ? sanitized : `local-${sanitized}`
+            // An older Local invite of this email left a `local-<email>`
+            // profile the Google sign-in never finds. Fold it in.
+            const legacyId = isEmail ? `local-${sanitized}` : null
+            const legacy = legacyId && fs.existsSync(profilePath(legacyId))
+              ? readProfile(legacyId)
+              : null
+            const pick = (k: 'role' | 'affiliation'): string | undefined => {
+              const v = data[k]
+              if (typeof v === 'string' && v.trim()) return v.trim()
+              const old = legacy?.[k]
+              return typeof old === 'string' && old.trim() ? old : undefined
+            }
 
             const profile = {
               id,
               displayName,
               email: isEmail ? lower : undefined,
-              role: typeof data.role === 'string' && data.role.trim() ? data.role.trim() : undefined,
-              affiliation: typeof data.affiliation === 'string' && data.affiliation.trim() ? data.affiliation.trim() : undefined,
+              role: pick('role'),
+              affiliation: pick('affiliation'),
               authMethod,
               createdAt: new Date().toISOString(),
               invitedBy: caller,
@@ -5527,6 +5532,7 @@ function serveAnnotatorProfiles(): Plugin {
             try {
               ensureProfileDir()
               fs.writeFileSync(profilePath(id), JSON.stringify(profile, null, 2), 'utf-8')
+              if (legacy && legacyId) fs.unlinkSync(profilePath(legacyId))
 
               // Update the unified peopleByEmail allowlist. For Google invites
               // only the bare-email id is registered. For local invites with
@@ -5536,9 +5542,7 @@ function serveAnnotatorProfiles(): Plugin {
                 const seeded = seedPeopleByEmail(cfg as DatasetCfg)
                 const now = new Date().toISOString()
                 seeded[id] = { tier, invitedAt: now, invitedBy: caller }
-                if (authMethod === 'identity' && isEmail) {
-                  seeded[sanitized] = { tier, invitedAt: now, invitedBy: caller }
-                }
+                if (legacyId) delete seeded[legacyId]
                 return writePeopleByEmail(cfg as DatasetCfg, seeded) as unknown as Record<string, unknown>
               })
             } catch (e) {

@@ -5,6 +5,7 @@ import {
   type RiffPatternItem,
 } from '../../types/annotationLayer';
 import {
+  addCanonVoice,
   createRiffDraft,
   editNotes,
   insertEntry,
@@ -209,5 +210,32 @@ describe('withoutDanglingRiffInstances', () => {
     // play 3 was repeat 1, entry 1 (A) — gone with A.
     expect(items[0].occurrences).toBeUndefined();
     expect(withoutDanglingRiffInstances(out)).toBe(out);
+  });
+});
+
+describe('addCanonVoice', () => {
+  it('adds a second instance playing the same nodes, offset, overlapping the first', () => {
+    const { layer, itemId, a } = abLane();
+    const src = { ...itemOf(layer, itemId), repeatCount: 3, occurrences: [{ index: 1, event: 'variation' as const, missing: [{ start: 0 }] }], startBeat: 20 };
+    const withSrc = { ...layer, items: [src] } as typeof layer;
+    const made = addCanonVoice(withSrc, itemId, 0.5, 600)!;
+    expect(made.layer.items).toHaveLength(2);
+    const voice = itemOf(made.layer, made.itemId);
+    expect(voice.id).not.toBe(itemId);
+    expect(voice.start).toBeCloseTo(10.5);
+    expect(voice.end).toBeCloseTo(src.end + 0.5);
+    expect(voice.sequence).toEqual(src.sequence);
+    expect(voice.sequence[0].type).toBe(a);
+    expect(voice.repeatCount).toBe(3);
+    expect(voice.occurrences).toEqual(src.occurrences);
+    expect(voice.startBeat).toBeUndefined();
+    expect(made.layer.nodes).toBe(withSrc.nodes);
+  });
+
+  it('refuses a voice past the song, or no offset', () => {
+    const { layer, itemId } = abLane();
+    expect(addCanonVoice(layer, itemId, 100, 50)).toBeNull();
+    expect(addCanonVoice(layer, itemId, 0, 600)).toBeNull();
+    expect(addCanonVoice(layer, 'nope', 1, 600)).toBeNull();
   });
 });

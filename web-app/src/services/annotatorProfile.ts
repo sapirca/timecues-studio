@@ -30,17 +30,10 @@ export async function saveProfile(a: Annotator): Promise<void> {
 
 export interface InvitePayload {
   /** Username or email — same validation as the login screen's identity
-   *  field (IDENTITY_RE in types/annotator.ts). */
+   *  field (IDENTITY_RE in types/annotator.ts). An email is invited as a
+   *  Google sign-in (profile under the bare email); a username as a local
+   *  one (`local-…`). The server decides — there is no option. */
   identity: string;
-  /** Which sign-in form this invitee is expected to use.
-   *  - `'google'`   — `identity` must be a valid email; the profile is
-   *                   stored under that email with no prefix, matching what
-   *                   Google OAuth produces at sign-in.
-   *  - `'identity'` — self-attested; profile is stored under `local-…`.
-   *                   For email-shaped identities the server also pre-
-   *                   authorises the Google-form id so the invitee can sign
-   *                   in via either route. */
-  authMethod: 'google' | 'identity';
   displayName: string;
   role?: string;
   affiliation?: string;

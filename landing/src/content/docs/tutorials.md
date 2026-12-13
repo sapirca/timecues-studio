@@ -135,7 +135,7 @@ screencast can give.
 ![The TimeCues main page](timecues/images/main-page.png)
 *The main page — “Enter Demo” to look around with no account, or “Start a new dataset” / “Enter your corpus” to work on real audio.*
 
-![The Annotator Tool](timecues/images/annotate-overview.png)
+![The Annotate workspace](timecues/images/annotate-overview.png)
 *The Annotate tab — press space to play and M at each transition to drop a boundary on the nearest beat.*
 
 The shortest possible loop through the app — open a song, lock the
@@ -304,7 +304,7 @@ covers the four-tier access model.
 
 <!-- /tc-videos:main-3-annotate -->
 
-![The Annotator Tool](timecues/images/annotate-overview.png)
+![The Annotate workspace](timecues/images/annotate-overview.png)
 *The Annotate tab — control bar, player, stacked signal rows, and the structure-sections editor.*
 
 ![The annotation edit toolbar](timecues/images/annotate-toolbar.png)
@@ -390,7 +390,7 @@ and [Keyboard Shortcuts](/timecues/user-guide/#keyboard-shortcuts).
 
 <!-- /tc-videos:main-4-inspect -->
 
-![Algorithm Inspect overview](timecues/images/inspect-overview.png)
+![Inspect overview](timecues/images/inspect-overview.png)
 *Inspect — each detector's predictions stacked as colored timelines over the waveform, with your reference layers (Boundaries / Auto-guess) lined up beneath.*
 
 ![The Algorithms sidebar](timecues/images/algorithms-sidebar.png)

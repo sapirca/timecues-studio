@@ -98,7 +98,6 @@ describe('saveProfile', () => {
 describe('inviteAnnotator', () => {
   const payload: InvitePayload = {
     identity: 'newhire@x.com',
-    authMethod: 'google',
     displayName: 'New Hire',
     tier: 'team',
   };
